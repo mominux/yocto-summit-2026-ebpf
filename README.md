@@ -1,7 +1,7 @@
 This layer was prepared for my presentation at Yocto Project Summit 2026.
 I extracted it from the `meta-lockdown` layer I presented at Open Source Summit
 Europe 2026 and adapted it for this talk. I was too lazy to rename it, so it
-kept the same name. ;)
+kept the same name. ;) It has since been renamed to `meta-e2bpf`.
 
 ## Clone Project:
 git clone https://github.com/mominux/yocto-summit-2026-ebpf.git
@@ -29,7 +29,7 @@ If you create or change the overlay after sourcing `env.sh`, source it again.
 
 ## Build resources
 
-My build machine had limited resources, so `kas/lockdown.yml` limits
+My build machine had limited resources, so `kas/e2bpf.yml` limits
 `BB_NUMBER_THREADS`, `PARALLEL_MAKE`, and `PARALLEL_MAKEINST` to 2. This
 reduces parallelism and memory pressure; it is not a hard RAM limit. If your
 machine has plenty of resources, adjust these settings or comment out the
@@ -51,3 +51,35 @@ kas shell "$KAS_FILE" -c 'bitbake -c testimage lockdown-image'
 ## Run Qemu :
 kas shell "$KAS_FILE" -c 'runqemu qemuarm64 ext4 slirp nographic'
 
+## Using the layer in another Yocto project
+
+The tested configuration is Scarthgap, `qemuarm64`, `linux-yocto`, and
+systemd. The layer requires OpenEmbedded-Core,
+`meta-openembedded/meta-oe` for libbpf and bpftool, and `meta-clang` for
+Clang, even when `e2bpf` is disabled. Use compatible Scarthgap revisions.
+Other machines and kernel providers have not been validated.
+
+Add these layers and `meta-e2bpf` to your build's `BBLAYERS`. For the tested
+configuration, enable systemd and the layer's eBPF integration in your distro
+or build configuration:
+
+```bitbake
+INIT_MANAGER = "systemd"
+DISTRO_FEATURES:append = " systemd seccomp pam e2bpf"
+```
+
+Choose the security packages in your image recipe or build configuration:
+
+```bitbake
+IMAGE_INSTALL:append = " netguard"
+```
+
+Use `fileguard` instead for the Fileguard demo, or
+`packagegroup-e2bpf-security` to install both. Fileguard currently depends on
+`lockdown-demo` and protects `/etc/lockdown-demo/device.conf`. The loader
+services are not enabled automatically.
+
+Without `e2bpf` in `DISTRO_FEATURES`, the layer does not apply its eBPF kernel
+fragment or enable its systemd eBPF integration. This does not disable eBPF
+features supplied by other layers or kernel configuration. The security
+recipes require the eBPF integration and the corresponding kernel capabilities.

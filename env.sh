@@ -8,7 +8,7 @@ if ! command -v kas >/dev/null 2>&1 && [ -x "$HOME/.venvs/kas/bin/kas" ]; then
     export PATH="$HOME/.venvs/kas/bin:$PATH"
 fi
 export KAS_WORK_DIR="$_ld_here/yocto-build"
-export KAS_FILE="$_ld_here/kas/lockdown.yml"
+export KAS_FILE="$_ld_here/kas/e2bpf.yml"
 # A machine-local KAS cache overlay is optional. It is Git-ignored and must
 # contain paths only; resource limits live in the tracked base KAS file.
 if [ -f "$_ld_here/kas/local-cache.yml" ]; then
@@ -16,5 +16,5 @@ if [ -f "$_ld_here/kas/local-cache.yml" ]; then
 fi
 # Preserve the original layer location for the local kas configuration.
 mkdir -p "$KAS_WORK_DIR"
-ln -sfn "$_ld_here/meta-lockdown" "$KAS_WORK_DIR/meta-lockdown"
+ln -sfn "$_ld_here/meta-e2bpf" "$KAS_WORK_DIR/meta-e2bpf"
 unset _ld_here

@@ -5,8 +5,8 @@ machine: qemuarm64
 target: lockdown-image
 
 repos:
-  meta-lockdown:
-    path: meta-lockdown
+  meta-e2bpf:
+    path: meta-e2bpf
   poky:
     url: https://git.yoctoproject.org/poky
     branch: scarthgap
@@ -34,7 +34,7 @@ local_conf_header:
     PARALLEL_MAKEINST = "-j 2"
   lockdown: |
     INIT_MANAGER = "systemd"
-    DISTRO_FEATURES:append = " systemd seccomp pam"
+    DISTRO_FEATURES:append = " systemd seccomp pam e2bpf"
     IMAGE_FSTYPES = "ext4"
   test: |
     IMAGE_CLASSES += "testimage"

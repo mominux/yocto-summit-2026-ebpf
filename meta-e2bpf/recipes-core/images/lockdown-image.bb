@@ -1,7 +1,7 @@
 SUMMARY = "Minimal eBPF security demonstration image"
 LICENSE = "MIT"
 inherit core-image
-IMAGE_INSTALL:append = " systemd systemd-analyze bpftool iputils-ping netguard fileguard lockdown-demo"
+IMAGE_INSTALL:append = " systemd systemd-analyze bpftool iputils-ping packagegroup-e2bpf-security lockdown-demo"
 IMAGE_FEATURES:append = " debug-tweaks"
 IMAGE_LINGUAS = ""
 
