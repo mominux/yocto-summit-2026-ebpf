@@ -54,10 +54,10 @@ kas shell "$KAS_FILE" -c 'runqemu qemuarm64 ext4 slirp nographic'
 ## Using the layer in another Yocto project
 
 The tested configuration is Scarthgap, `qemuarm64`, `linux-yocto`, and
-systemd. The security recipes require OpenEmbedded-Core,
+systemd. The layer requires OpenEmbedded-Core,
 `meta-openembedded/meta-oe` for libbpf and bpftool, and `meta-clang` for
-Clang. Use compatible Scarthgap revisions. Other machines and kernel providers
-have not been validated.
+Clang, even when `e2bpf` is disabled. Use compatible Scarthgap revisions.
+Other machines and kernel providers have not been validated.
 
 Add these layers and `meta-e2bpf` to your build's `BBLAYERS`. For the tested
 configuration, enable systemd and the layer's eBPF integration in your distro

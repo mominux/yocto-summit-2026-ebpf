@@ -5,3 +5,7 @@ kas/local-cache.yml
 __pycache__/
 doc/*.pptx
 doc/*.pptx.odp
+/build/
+/poky/
+/meta-clang/
+/meta-openembedded/
