@@ -15,7 +15,7 @@ do_compile[depends] += "virtual/kernel:do_shared_workdir"
 
 do_compile() {
     test -s "${STAGING_KERNEL_BUILDDIR}/vmlinux.btf" || \
-        bbfatal "Kernel BTF artifact is missing"
+        bbfatal "Kernel BTF artifact is missing: ${STAGING_KERNEL_BUILDDIR}/vmlinux.btf; the selected kernel provider must export its vmlinux .BTF section during do_shared_workdir"
 
     install -d "${B}"
 
