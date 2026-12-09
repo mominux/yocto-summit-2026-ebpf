@@ -79,7 +79,62 @@ Use `fileguard` instead for the Fileguard demo, or
 `lockdown-demo` and protects `/etc/lockdown-demo/device.conf`. The loader
 services are not enabled automatically.
 
+Recipes can inherit `e2bpf` and call `e2bpf_compile` with a source and output
+path to compile BPF objects using the shared kernel-derived header. The class
+accepts AArch64 and x86-64 targets; only AArch64 has been tested.
+
 Without `e2bpf` in `DISTRO_FEATURES`, the layer does not apply its eBPF kernel
 fragment or enable its systemd eBPF integration. This does not disable eBPF
 features supplied by other layers or kernel configuration. The security
 recipes require the eBPF integration and the corresponding kernel capabilities.
+
+## Building a BPF object in a recipe
+
+The [Netguard recipe](meta-e2bpf/recipes-bpf/netguard/netguard_1.0.bb) is a
+working example. It adds `netguard.bpf.c` to `SRC_URI`, inherits `e2bpf`, and
+compiles and installs the object. These excerpts show the relevant parts:
+
+```bitbake
+inherit systemd e2bpf
+
+do_compile() {
+    e2bpf_compile "${WORKDIR}/netguard.bpf.c" "${B}/netguard.bpf.o"
+    # Netguard also compiles its userspace probe here.
+}
+
+do_install() {
+    install -d ${D}${libdir}/bpf
+    install -m 0644 ${B}/netguard.bpf.o ${D}${libdir}/bpf/netguard.bpf.o
+    # Netguard also installs its probe and systemd service here.
+}
+
+FILES:${PN} = " \
+    ${libdir}/bpf/netguard.bpf.o \
+    ${bindir}/ld-connect \
+    ${systemd_system_unitdir}/netguard-load.service \
+"
+```
+
+In your own recipe, add your source file to `SRC_URI`, call `e2bpf_compile`
+with its input and output paths, and include the installed object in your
+package's `FILES:${PN}`. The class adds the native Clang, libbpf and
+kernel-derived header build dependencies. It compiles the object but does not
+provide a loader or attach the program; your recipe must provide those as
+needed. See Netguard for its loader service and runtime dependencies.
+
+The tested `linux-yocto` configuration enables `e2bpf` as shown above and
+provides BPF, BTF, and the hooks required by the applications. Netguard needs
+cgroup BPF; Fileguard needs BPF LSM enabled and active at runtime. Other
+kernel providers must supply equivalent configuration and export the kernel's
+`.BTF` section as `${STAGING_KERNEL_BUILDDIR}/vmlinux.btf` during
+`do_shared_workdir`; the class checks the kernel configuration for BPF, BPF syscall, and BTF
+support. Recipes can append additional required built-in options to
+`E2BPF_REQUIRED_KERNEL_CONFIG`, as Netguard and Fileguard do for their hooks.
+These checks do not prove that the hooks are active at runtime.
+
+To build the example using this repository's kas configuration:
+
+```sh
+source ./env.sh
+kas shell "$KAS_FILE" -c 'bitbake netguard'
+```

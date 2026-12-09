@@ -7,16 +7,12 @@ LIC_FILES_CHKSUM = " \
 # Compile against the shared kernel-derived header staged by lockdown-btf-header.
 SRC_URI = "file://fileguard.bpf.c file://fileguard-load.c file://fileguard-open-probe.c file://fileguard-load.service"
 S = "${WORKDIR}"
-DEPENDS = "clang-native libbpf-native libbpf lockdown-btf-header"
-inherit systemd pkgconfig
-BPF_TARGET_ARCH ?= "${@'x86' if 'x86' in d.getVar('TARGET_ARCH') else 'arm64'}"
+DEPENDS = "libbpf"
+inherit systemd pkgconfig e2bpf
+E2BPF_REQUIRED_KERNEL_CONFIG:append = " CONFIG_BPF_LSM"
+
 do_compile() {
-    ${STAGING_BINDIR_NATIVE}/clang -O2 -g -Wall -target bpf -D__TARGET_ARCH_${BPF_TARGET_ARCH} \
-        -ffile-prefix-map=${WORKDIR}=${TARGET_DBGSRC_DIR} \
-        -ffile-prefix-map=${STAGING_DIR_NATIVE}= \
-        -I${RECIPE_SYSROOT}${includedir}/lockdown \
-        -I${STAGING_INCDIR_NATIVE} -I${STAGING_INCDIR_NATIVE}/bpf \
-        -c ${WORKDIR}/fileguard.bpf.c -o ${B}/fileguard.bpf.o
+    e2bpf_compile "${WORKDIR}/fileguard.bpf.c" "${B}/fileguard.bpf.o"
     # The pkgconfig class provides the target-sysroot-aware pkg-config
     # executable in PATH; PKG_CONFIG is not defined here on Scarthgap.
     libbpf_cflags="$(pkg-config --cflags libbpf)" || bbfatal "libbpf cflags lookup failed"
