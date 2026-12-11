@@ -1,0 +1,58 @@
+core: Fix BPF link replacement leaks on cgroup realization
+
+Backport the ownership correction for socket binding and network interface
+restriction to systemd 255.22. The old links must be released after the new
+attachments succeed, before their owning Unit fields are overwritten.
+
+The older version stores links in Unit rather than CGroupRuntime and uses
+restrict-ifaces.c rather than bpf-restrict-ifaces.c. Add explicit
+alloc-util.h includes for free_and_replace_full(). The BindNetworkInterface
+feature is absent here; its upstream hunk is intentionally omitted.
+The upstream integration test is not included in this minimal patch;
+validate it separately in the target regression suite.
+
+Upstream-Status: Backport [https://github.com/systemd/systemd/commit/7c3b2d22f3afba60beff55ae45f3e8a622b7e011]
+
+diff --git a/src/core/bpf-socket-bind.c b/src/core/bpf-socket-bind.c
+--- a/src/core/bpf-socket-bind.c
++++ b/src/core/bpf-socket-bind.c
+@@ -4,6 +4,7 @@
+ #include <bpf/bpf.h>
+ #endif
+ 
++#include "alloc-util.h"
+ #include "fd-util.h"
+ #include "bpf-socket-bind.h"
+ 
+@@ -202,8 +203,8 @@
+                 return log_unit_error_errno(u, r, "bpf-socket-bind: Failed to link '%s' cgroup-bpf program: %m",
+                                             sym_bpf_program__name(obj->progs.sd_bind6));
+ 
+-        u->ipv4_socket_bind_link = TAKE_PTR(ipv4);
+-        u->ipv6_socket_bind_link = TAKE_PTR(ipv6);
++        free_and_replace_full(u->ipv4_socket_bind_link, ipv4, bpf_link_free);
++        free_and_replace_full(u->ipv6_socket_bind_link, ipv6, bpf_link_free);
+ 
+         return 0;
+ }
+diff --git a/src/core/restrict-ifaces.c b/src/core/restrict-ifaces.c
+--- a/src/core/restrict-ifaces.c
++++ b/src/core/restrict-ifaces.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include "alloc-util.h"
+ #include "fd-util.h"
+ #include "restrict-ifaces.h"
+ #include "netlink-util.h"
+@@ -137,8 +138,8 @@
+         if (r != 0)
+                 return log_unit_error_errno(u, r, "restrict-interfaces: Failed to create egress cgroup link: %m");
+ 
+-        u->restrict_ifaces_ingress_bpf_link = TAKE_PTR(ingress_link);
+-        u->restrict_ifaces_egress_bpf_link = TAKE_PTR(egress_link);
++        free_and_replace_full(u->restrict_ifaces_ingress_bpf_link, ingress_link, bpf_link_free);
++        free_and_replace_full(u->restrict_ifaces_egress_bpf_link, egress_link, bpf_link_free);
+ 
+         return 0;
+ }
