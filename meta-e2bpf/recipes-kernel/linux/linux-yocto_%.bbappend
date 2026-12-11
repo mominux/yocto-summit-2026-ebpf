@@ -10,7 +10,8 @@ do_shared_workdir:append() {
 
         ${KERNEL_OBJCOPY} \
             --dump-section .BTF=${STAGING_KERNEL_BUILDDIR}/vmlinux.btf \
-            "${B}/vmlinux"
+            --only-section=.BTF "${B}/vmlinux" "${T}/vmlinux-btf-extract"
+        rm -f "${T}/vmlinux-btf-extract"
 
         test -s "${STAGING_KERNEL_BUILDDIR}/vmlinux.btf" || \
             bbfatal "Kernel .BTF section export failed"
