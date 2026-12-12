@@ -39,7 +39,7 @@ local_conf_header:
   test: |
     IMAGE_CLASSES += "testimage"
     TEST_TARGET = "qemu"
-    TEST_SUITES = "ping lockdown_ebpf_builtin lockdown_netguard lockdown_fileguard"
+    TEST_SUITES = "ping lockdown_ebpf_builtin lockdown_netguard lockdown_fileguard e2bpf_lifecycle"
     IMAGE_FEATURES:append = " ssh-server-dropbear debug-tweaks"
     QB_MEM = "-m 1024"
     TEST_RUNQEMUPARAMS = "slirp nographic"
